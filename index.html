@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test HIS · FED — Manejo de Anemia en Gestantes</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal-50: #E1F5EE; --teal-100: #9FE1CB; --teal-400: #1D9E75;
+    --teal-600: #0F6E56; --teal-800: #085041; --teal-900: #04342C;
+    --green-50: #EAF3DE; --green-400: #639922; --green-600: #3B6D11; --green-800: #27500A;
+    --red-50: #FCEBEB; --red-400: #E24B4A; --red-600: #A32D2D; --red-800: #791F1F;
+    --amber-50: #FAEEDA; --amber-400: #BA7517; --amber-600: #854F0B;
+    --blue-50: #E6F1FB; --blue-400: #378ADD; --blue-600: #185FA5; --blue-800: #0C447C;
+    --gray-50: #F1EFE8; --gray-100: #D3D1C7; --gray-400: #888780; --gray-600: #5F5E5A;
+    --purple-50: #EEEDFE; --purple-400: #7F77DD; --purple-600: #534AB7; --purple-800: #3C3489;
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1A1A18;
+    --text-2: #4A4A47;
+    --text-3: #7A7A77;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--teal-400); display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .logo-text { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .logo-sub { font-size: 11px; color: var(--text-3); font-weight: 400; }
+  .header-badge {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    background: var(--teal-50); color: var(--teal-800); font-weight: 500;
+    border: 0.5px solid var(--teal-100);
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 700px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+
+  /* ── SCREEN TRANSITIONS ── */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── REGISTRATION SCREEN ── */
+  .reg-hero {
+    text-align: center; padding: 2.5rem 1.5rem 2rem;
+  }
+  .reg-icon {
+    width: 64px; height: 64px; border-radius: 16px;
+    background: var(--teal-50); border: 0.5px solid var(--teal-100);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.25rem;
+  }
+  .reg-icon svg { width: 32px; height: 32px; stroke: var(--teal-400); fill: none; stroke-width: 1.5; stroke-linecap: round; }
+  .reg-hero h1 { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 6px; letter-spacing: -0.02em; }
+  .reg-hero p { font-size: 14px; color: var(--text-2); max-width: 420px; margin: 0 auto; }
+
+  .info-pills {
+    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0 2rem;
+  }
+  .pill {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; padding: 5px 12px; border-radius: 20px;
+    background: var(--surface); border: 0.5px solid var(--border);
+    color: var(--text-2);
+  }
+  .pill svg { width: 13px; height: 13px; stroke: var(--text-3); fill: none; stroke-width: 2; }
+
+  .reg-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.75rem;
+  }
+  .reg-card h2 { font-size: 15px; font-weight: 600; margin-bottom: 1.25rem; color: var(--text); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-row.full { grid-template-columns: 1fr; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 5px; letter-spacing: 0.01em; }
+  .field input, .field select {
+    width: 100%; height: 40px; padding: 0 12px;
+    border: 0.5px solid var(--border-strong); border-radius: var(--radius);
+    background: var(--bg); color: var(--text); font-size: 14px;
+    font-family: inherit; outline: none; transition: border-color 0.15s, background 0.15s;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--teal-400); background: #fff;
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+  }
+  .field input.error { border-color: var(--red-400); }
+
+  .error-msg { font-size: 12px; color: var(--red-600); margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+
+  .btn-start {
+    width: 100%; height: 44px; margin-top: 1.25rem;
+    background: var(--teal-400); color: #fff;
+    border: none; border-radius: var(--radius); cursor: pointer;
+    font-size: 14px; font-weight: 600; font-family: inherit;
+    transition: background 0.15s, transform 0.1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-start:hover { background: var(--teal-600); }
+  .btn-start:active { transform: scale(0.98); }
+  .btn-start svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+  .divider { height: 0.5px; background: var(--border); margin: 1.5rem 0; }
+
+  .leaderboard-link {
+    text-align: center; font-size: 13px; color: var(--text-3);
+  }
+  .leaderboard-link a {
+    color: var(--teal-600); text-decoration: none; font-weight: 500;
+  }
+  .leaderboard-link a:hover { text-decoration: underline; }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz-topbar {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem;
+  }
+  .participant-chip {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--purple-50); border: 0.5px solid rgba(83,74,183,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--purple-800);
+    flex-shrink: 0;
+  }
+  .participant-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .participant-role { font-size: 11px; color: var(--text-3); }
+  .quiz-meta { margin-left: auto; text-align: right; }
+  .quiz-meta .q-counter { font-size: 13px; font-weight: 600; color: var(--text); }
+  .quiz-meta .q-label { font-size: 11px; color: var(--text-3); }
+
+  .progress-track {
+    height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden;
+  }
+  .progress-fill {
+    height: 4px; background: var(--teal-400); border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1rem;
+  }
+  .q-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+    color: var(--teal-800); background: var(--teal-50);
+    border: 0.5px solid var(--teal-100);
+    padding: 3px 10px; border-radius: 20px; margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .q-case {
+    background: var(--blue-50); border: 0.5px solid rgba(55,138,221,0.2);
+    border-left: 3px solid var(--blue-400);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 10px 14px; margin-bottom: 14px;
+    font-size: 13px; color: var(--blue-800); line-height: 1.55;
+  }
+  .q-text {
+    font-size: 16px; font-weight: 500; color: var(--text);
+    line-height: 1.55; margin-bottom: 1.25rem; letter-spacing: -0.01em;
+  }
+
+  .options-list { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px; border: 0.5px solid var(--border);
+    border-radius: var(--radius); cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+  }
+  .opt:hover { border-color: var(--border-strong); background: var(--gray-50); }
+  .opt.selected { border-color: var(--teal-400); background: var(--teal-50); }
+  .opt.correct { border-color: var(--green-400); background: var(--green-50); }
+  .opt.wrong { border-color: var(--red-400); background: var(--red-50); }
+  .opt-letter {
+    width: 24px; height: 24px; min-width: 24px; border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--text-3);
+    transition: all 0.15s; margin-top: 1px;
+  }
+  .opt.selected .opt-letter { border-color: var(--teal-600); background: var(--teal-400); color: #fff; }
+  .opt.correct .opt-letter { border-color: var(--green-600); background: var(--green-400); color: #fff; }
+  .opt.wrong .opt-letter { border-color: var(--red-600); background: var(--red-400); color: #fff; }
+  .opt-text { font-size: 14px; color: var(--text); line-height: 1.5; }
+  .opt.correct .opt-text { color: var(--green-800); }
+  .opt.wrong .opt-text { color: var(--red-800); }
+
+  .feedback-box {
+    display: none; margin-top: 14px; padding: 12px 14px;
+    border-radius: var(--radius); font-size: 13px; line-height: 1.55;
+  }
+  .feedback-box.show { display: flex; gap: 10px; }
+  .feedback-box.fb-ok { background: var(--green-50); color: var(--green-800); border: 0.5px solid rgba(99,153,34,0.2); }
+  .feedback-box.fb-err { background: var(--red-50); color: var(--red-800); border: 0.5px solid rgba(226,75,74,0.2); }
+  .feedback-box svg { width: 16px; height: 16px; min-width: 16px; margin-top: 2px; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .fb-ok svg { stroke: var(--green-600); }
+  .fb-err svg { stroke: var(--red-600); }
+
+  /* ── NAV ── */
+  .q-nav { display: flex; gap: 10px; align-items: center; margin-top: 1rem; }
+  .btn-ghost {
+    height: 40px; padding: 0 18px; border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong); background: var(--surface);
+    color: var(--text); font-size: 14px; font-weight: 500; font-family: inherit;
+    cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-ghost:hover { background: var(--gray-50); }
+  .btn-ghost:disabled { opacity: 0.35; cursor: default; }
+  .btn-ghost svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .btn-confirm {
+    height: 40px; padding: 0 22px; border-radius: var(--radius);
+    background: var(--teal-400); color: #fff;
+    border: none; font-size: 14px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: background 0.15s, transform 0.1s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-confirm:hover { background: var(--teal-600); }
+  .btn-confirm:active { transform: scale(0.98); }
+  .btn-confirm svg { width: 15px; height: 15px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .btn-next {
+    height: 40px; padding: 0 22px; border-radius: var(--radius);
+    background: var(--text); color: #fff;
+    border: none; font-size: 14px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: background 0.15s, transform 0.1s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-next:hover { background: var(--gray-600); }
+  .btn-next svg { width: 15px; height: 15px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .answered-count { margin-left: auto; font-size: 12px; color: var(--text-3); }
+
+  /* ── RESULTS ── */
+  .results-hero {
+    text-align: center; padding: 2.5rem 1rem 2rem;
+  }
+  .score-ring {
+    width: 110px; height: 110px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin: 0 auto 1rem; border: 3px solid var(--teal-400);
+  }
+  .score-ring.good { border-color: var(--teal-400); }
+  .score-ring.mid { border-color: var(--amber-400); }
+  .score-ring.low { border-color: var(--red-400); }
+  .score-pct { font-size: 32px; font-weight: 700; color: var(--text); letter-spacing: -0.03em; }
+  .score-label-sm { font-size: 11px; color: var(--text-3); font-weight: 500; }
+  .results-hero h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; letter-spacing: -0.02em; }
+  .results-hero p { font-size: 14px; color: var(--text-2); }
+  .participant-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 12px 0; padding: 6px 14px; border-radius: 20px;
+    background: var(--purple-50); border: 0.5px solid rgba(83,74,183,0.2);
+    font-size: 13px; color: var(--purple-800); font-weight: 500;
+  }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 1.5rem 0; }
+  .stat-box {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 14px; text-align: center;
+  }
+  .stat-val { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; }
+  .stat-val.ok { color: var(--green-400); }
+  .stat-val.err { color: var(--red-400); }
+  .stat-val.neutral { color: var(--text); }
+  .stat-lbl { font-size: 11px; color: var(--text-3); margin-top: 2px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; }
+
+  .level-bar {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem;
+  }
+  .level-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .level-icon svg { width: 20px; height: 20px; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .level-name { font-size: 14px; font-weight: 600; }
+  .level-desc { font-size: 12px; color: var(--text-3); }
+
+  .review-header {
+    font-size: 13px; font-weight: 600; color: var(--text-3);
+    letter-spacing: 0.04em; text-transform: uppercase;
+    margin: 1.75rem 0 10px;
+  }
+  .review-item {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px;
+  }
+  .review-item.rv-ok { border-left: 3px solid var(--green-400); border-radius: 0 var(--radius) var(--radius) 0; }
+  .review-item.rv-err { border-left: 3px solid var(--red-400); border-radius: 0 var(--radius) var(--radius) 0; }
+  .rv-q { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 8px; line-height: 1.45; }
+  .rv-line { display: flex; gap: 6px; font-size: 12px; margin-bottom: 3px; }
+  .rv-tag { font-weight: 600; min-width: 70px; }
+  .rv-tag.ok { color: var(--green-600); }
+  .rv-tag.err { color: var(--red-600); }
+  .rv-val { color: var(--text-2); line-height: 1.4; }
+
+  .action-row { display: flex; gap: 10px; margin-top: 1.5rem; }
+  .btn-retry {
+    flex: 1; height: 42px; border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong); background: var(--surface);
+    color: var(--text); font-size: 14px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: background 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-retry:hover { background: var(--gray-50); }
+  .btn-ranking {
+    flex: 1; height: 42px; border-radius: var(--radius);
+    background: var(--text); color: #fff;
+    border: none; font-size: 14px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: background 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-ranking:hover { background: var(--gray-600); }
+  .btn-retry svg, .btn-ranking svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .btn-ranking svg { stroke: #fff; }
+
+  /* ── LEADERBOARD ── */
+  .lb-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+  .btn-back {
+    height: 36px; width: 36px; border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong); background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.15s; flex-shrink: 0;
+  }
+  .btn-back:hover { background: var(--gray-50); }
+  .btn-back svg { width: 16px; height: 16px; stroke: var(--text); fill: none; stroke-width: 2; stroke-linecap: round; }
+  .lb-title { font-size: 18px; font-weight: 600; }
+  .lb-sub { font-size: 13px; color: var(--text-3); }
+
+  .lb-table { width: 100%; border-collapse: collapse; }
+  .lb-table thead tr {
+    background: var(--bg); border-bottom: 0.5px solid var(--border);
+  }
+  .lb-table th {
+    font-size: 11px; font-weight: 600; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 10px 14px; text-align: left;
+  }
+  .lb-table th:last-child { text-align: right; }
+  .lb-table tbody tr {
+    border-bottom: 0.5px solid var(--border);
+    transition: background 0.1s;
+  }
+  .lb-table tbody tr:hover { background: var(--gray-50); }
+  .lb-table tbody tr.highlight { background: var(--teal-50); }
+  .lb-table td { padding: 12px 14px; font-size: 14px; color: var(--text); vertical-align: middle; }
+  .lb-table td:last-child { text-align: right; }
+  .rank-num { font-size: 13px; font-weight: 700; color: var(--text-3); width: 28px; display: inline-block; text-align: center; }
+  .rank-1 { color: #B8860B; }
+  .rank-2 { color: var(--gray-600); }
+  .rank-3 { color: #A0522D; }
+  .lb-name { font-weight: 500; }
+  .lb-inst { font-size: 12px; color: var(--text-3); }
+  .lb-score-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 700;
+    min-width: 52px;
+  }
+  .lb-time { font-size: 12px; color: var(--text-3); }
+  .lb-empty {
+    text-align: center; padding: 3rem 1rem;
+    font-size: 14px; color: var(--text-3);
+  }
+
+  .lb-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden;
+  }
+  .lb-summary {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-bottom: 0.5px solid var(--border);
+  }
+  .lb-sum-item {
+    padding: 14px 16px; text-align: center;
+    border-right: 0.5px solid var(--border);
+  }
+  .lb-sum-item:last-child { border-right: none; }
+  .lb-sum-val { font-size: 20px; font-weight: 700; color: var(--text); }
+  .lb-sum-lbl { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.03em; margin-top: 2px; }
+
+  .lb-actions { display: flex; gap: 10px; margin-top: 1.25rem; }
+  .btn-refresh {
+    flex: 1; height: 40px; border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong); background: var(--surface);
+    color: var(--text); font-size: 14px; font-weight: 500; font-family: inherit;
+    cursor: pointer; transition: background 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-refresh:hover { background: var(--gray-50); }
+  .btn-refresh svg { width: 14px; height: 14px; stroke: var(--text-2); fill: none; stroke-width: 2; stroke-linecap: round; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: #fff; font-size: 13px; font-weight: 500;
+    padding: 10px 20px; border-radius: 24px; transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    white-space: nowrap; z-index: 100;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 520px) {
+    .form-row { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .action-row { flex-direction: column; }
+    .lb-summary { grid-template-columns: 1fr; }
+    .lb-sum-item { border-right: none; border-bottom: 0.5px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 18 18"><path d="M9 2v5M9 11v5M2 9h5M11 9h5" stroke-linecap="round"/><circle cx="9" cy="9" r="2.5"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">HIS · FED Evaluación</div>
+      <div class="logo-sub">MINSA / Obstetricia</div>
+    </div>
+  </div>
+  <span class="header-badge">Anemia en Gestantes</span>
+</header>
+
+<div class="container">
+
+  <!-- ── REGISTRO ── -->
+  <div id="screen-reg" class="screen active">
+    <div class="reg-hero">
+      <div class="reg-icon">
+        <svg viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="24" rx="3"/><path d="M11 10h10M11 15h10M11 20h6"/></svg>
+      </div>
+      <h1>Test de evaluación clínica</h1>
+      <p>Manejo de anemia en gestantes — Registro HIS y cumplimiento del indicador FED SI-01.02</p>
+    </div>
+
+    <div class="info-pills">
+      <span class="pill"><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5"/><path d="M7 4.5v3l2 1.5"/></svg>10 preguntas · ~12 min</span>
+      <span class="pill"><svg viewBox="0 0 14 14"><path d="M7 1.5L8.8 5.5l4.2.5-3 3 .7 4.2L7 11l-3.7 2.2.7-4.2-3-3 4.2-.5z"/></svg>Respuesta inmediata</span>
+      <span class="pill"><svg viewBox="0 0 14 14"><path d="M2 10l3-3 2.5 2.5L12 4"/></svg>Ranking compartido</span>
+    </div>
+
+    <div class="reg-card">
+      <h2>Datos del participante</h2>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="inp-nombre">Nombres</label>
+          <input type="text" id="inp-nombre" placeholder="Ej: María Elena">
+          <div class="error-msg" id="err-nombre">Campo requerido</div>
+        </div>
+        <div class="field">
+          <label for="inp-apellido">Apellidos</label>
+          <input type="text" id="inp-apellido" placeholder="Ej: García Torres">
+          <div class="error-msg" id="err-apellido">Campo requerido</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="inp-dni">DNI / Código</label>
+          <input type="text" id="inp-dni" placeholder="Ej: 45231876" maxlength="12">
+          <div class="error-msg" id="err-dni">Mínimo 6 caracteres</div>
+        </div>
+        <div class="field">
+          <label for="inp-cargo">Cargo / Profesión</label>
+          <select id="inp-cargo">
+            <option value="">Seleccionar...</option>
+            <option>MEDICO GENERAL</option>
+            <option>MEDICO NEUMOLOGO</option>
+            <option>MEDICO CARDIOLOGO</option>
+            <option>MEDICO NEUROLOGO</option>
+            <option>MEDICO GASTROENTEROLOGO</option>
+            <option>MEDICO DERMATOLOGO</option>
+            <option>MEDICO NEFROLOGO</option>
+            <option>MEDICO ONCOLOGO</option>
+            <option>MEDICO PSIQUIATRA</option>
+            <option>MEDICO CIRUJANO GENERAL</option>
+            <option>MEDICO TRAUMATOLOGO ORTOPEDISTA</option>
+            <option>MEDICO OTORRINOLARINGOLOGO</option>
+            <option>MEDICO OFTALMOLOGO</option>
+            <option>MEDICO UROLOGO</option>
+            <option>MEDICO CIRUJANO ONCOLOGO</option>
+            <option>MEDICO PATOLOGO</option>
+            <option>MEDICO OTROS CIRUGIA</option>
+            <option>MEDICO PEDIATRA</option>
+            <option>MEDICO GINECO-OBSTETRA</option>
+            <option>MEDICO EPIDEMIOLOGO</option>
+            <option>MEDICO RADIOLOGO</option>
+            <option>MEDICO OTRAS ESPECIALIDADES</option>
+            <option>OBSTETRA</option>
+            <option>NUTRICIONISTA</option>
+            <option>ODONTOLOGO</option>
+            <option>QUIMICO FARMACEUTICO</option>
+            <option>RADIOTERAPEUTA</option>
+            <option>PSICOLOGO</option>
+            <option>ENFERMERA (O)</option>
+            <option>TECNOLOGO MEDICO</option>
+            <option>BIOLOGO</option>
+            <option>VETERINARIO</option>
+            <option>ASISTENTA SOCIAL</option>
+            <option>TECNICOS DE SALUD</option>
+            <option>TECNICAS DE ENFERMERIA</option>
+            <option>TECNICO DE LABORATORIO</option>
+            <option>TECNICO RADIOLOGO</option>
+            <option>TECNICO DENTAL</option>
+            <option>TECNICO SANEAMIENTO AMBIENTAL</option>
+            <option>AUXILIARES DE SALUD</option>
+            <option>OTROS TECNICOS Y AUXILIARES</option>
+            <option>OTROS NO ESPECIFICADOS</option>
+            <option>INTERNO DE MEDICINA</option>
+            <option>INTERNOS NO MEDICOS</option>
+            <option>SERUMISTA MEDICO</option>
+            <option>SERUMISTA ENFERMERA</option>
+            <option>SERUMISTA ODONTOLOGO</option>
+            <option>SERUMISTA OBSTETRA</option>
+            <option>SERUMISTA SERVICIO SOCIAL</option>
+            <option>SERUMISTA PSICOLOGO</option>
+            <option>MEDICO RESIDENTE</option>
+            <option>AGENTE COMUNITARIO</option>
+            <option>ESTADISTICO</option>
+            <option>SERUMISTA QUIMICO FARMACEUTICO</option>
+            <option>SERUMISTA NUTRICIONISTA</option>
+            <option>SERUMISTA TECNOLOGO MEDICO</option>
+            <option>SERUMISTA BIOLOGO</option>
+            <option>SERUMISTA MEDICO VETERINARIO</option>
+            <option>SERUMISTA INGENIERO SANITARIO</option>
+          </select>
+          <div class="error-msg" id="err-cargo">Selecciona un cargo</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="inp-condicion">Condición laboral</label>
+          <select id="inp-condicion">
+            <option value="">Seleccionar...</option>
+            <option>NOMBRADO</option>
+            <option>CONTRATADO</option>
+            <option>SERUM</option>
+            <option>AGENTE COMUNITARIO</option>
+            <option>OTROS</option>
+          </select>
+          <div class="error-msg" id="err-condicion">Selecciona una condición</div>
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div class="field">
+          <label for="inp-establecimiento">Establecimiento de salud</label>
+          <select id="inp-establecimiento">
+            <option value="">Seleccionar establecimiento...</option>
+            <option>C.S  AYABACA</option>
+            <option>C.S  BELLAVISTA</option>
+            <option>C.S  COMUNIDAD SALUDABLE</option>
+            <option>C.S  EL ARENAL</option>
+            <option>C.S  EL OBRERO</option>
+            <option>C.S  EL PARTIDOR</option>
+            <option>C.S  IGNACIO ESCUDERO</option>
+            <option>C.S  JILILI</option>
+            <option>C.S  JUAN VALER SANDOVAL</option>
+            <option>C.S  LA HUACA</option>
+            <option>C.S  LAGUNAS</option>
+            <option>C.S  LANCONES</option>
+            <option>C.S  LOS ORGANOS</option>
+            <option>C.S  MALINGAS</option>
+            <option>C.S  MANCORA</option>
+            <option>C.S  MARCAVELICA</option>
+            <option>C.S  MIGUEL CHECA</option>
+            <option>C.S  MONTERO</option>
+            <option>C.S  NEGRITOS</option>
+            <option>C.S  NUEVE DE OCTUBRE</option>
+            <option>C.S  NUEVO SULLANA</option>
+            <option>C.S  PAIMAS</option>
+            <option>C.S  PUEBLO NUEVO DE COLAN</option>
+            <option>C.S  QUERECOTILLO</option>
+            <option>C.S  SALITRAL</option>
+            <option>C.S  SAN ISIDRO</option>
+            <option>C.S  SANTA TERESITA</option>
+            <option>C.S  SAPILLLICA</option>
+            <option>C.S  SICCHEZ</option>
+            <option>C.S  SUYO</option>
+            <option>C.S  TALARA II</option>
+            <option>C.S  TAMBOGRANDE</option>
+            <option>C.S  VICHAYAL</option>
+            <option>C.S  VILLA PRIMAVERA</option>
+            <option>C.S  VIVIATE</option>
+            <option>C.S JOSE ABELARDO QUINONES</option>
+            <option>C.S LAS LOMAS</option>
+            <option>C.S TAMARINDO</option>
+            <option>C.S.M.C EL BUEN SAMARITANO</option>
+            <option>C.S.M.C JESUS REDENTOR</option>
+            <option>C.S.M.C MADRE DEL PERPETUO SOCORRO</option>
+            <option>C.S.M.C SAN ALFONSO</option>
+            <option>C.S.M.C SAN CLEMENTE DE TALARA</option>
+            <option>C.S.M.C SAN GERARDO</option>
+            <option>C.S.M.C SENOR CAUTIVO DE AYABACA</option>
+            <option>C.S.M.C SENOR DE CHOCAN</option>
+            <option>HOGAR PROTEGIDO DE PAITA</option>
+            <option>HOGAR PROTEGIDO DE SULLANA</option>
+            <option>HOSPITAL DE APOYO II - 1 LAS MERCEDES PAITA</option>
+            <option>HOSPITAL DE APOYO II - 2 SULLANA</option>
+            <option>HOSPITAL DE ESPECIALIDADES SULLANA III-1</option>
+            <option>P.S  AMBASAL</option>
+            <option>P.S  AMOTAPE</option>
+            <option>P.S  ANCHALAY</option>
+            <option>P.S  ANDURCO</option>
+            <option>P.S  ANIA</option>
+            <option>P.S  ARAGOTO</option>
+            <option>P.S  ARRENDAMIENTOS</option>
+            <option>P.S  BLAS</option>
+            <option>P.S  CABO BLANCO</option>
+            <option>P.S  CALVAS DE SAMANGA</option>
+            <option>P.S  CANAL MOCHO - CIENEGUILLO SUR</option>
+            <option>P.S  CANALES</option>
+            <option>P.S  CASAS QUEMADAS</option>
+            <option>P.S  CHALACALA ALTA</option>
+            <option>P.S  CHALACALA BAJA</option>
+            <option>P.S  CHARAN</option>
+            <option>P.S  CHICA ALTA</option>
+            <option>P.S  CHILACO PELADOS</option>
+            <option>P.S  CHINCHIN</option>
+            <option>P.S  CHIPILLICO</option>
+            <option>P.S  CHIRINOS</option>
+            <option>P.S  CHOCAN</option>
+            <option>P.S  CHORRERA  DE PULGUERAS</option>
+            <option>P.S  CIENEGUILLO CENTRO</option>
+            <option>P.S  CIENEGUILLO SUR ALTO</option>
+            <option>P.S  COLETAS DE CHACHACOMAL</option>
+            <option>P.S  CP - 5</option>
+            <option>P.S  CP3-SAN MARTIN</option>
+            <option>P.S  CP4</option>
+            <option>P.S  CRUCETA</option>
+            <option>P.S  CUCUYAS</option>
+            <option>P.S  DE ARREYPITE - PINGOLA</option>
+            <option>P.S  EL ALAMOR</option>
+            <option>P.S  EL ALTO</option>
+            <option>P.S  EL CONVENTO</option>
+            <option>P.S  EL CUCHO</option>
+            <option>P.S  EL LUCUMO</option>
+            <option>P.S  EL NURO</option>
+            <option>P.S  EL PITAYO</option>
+            <option>P.S  EL PORVENIR</option>
+            <option>P.S  EL SAUCE-LAS LOMAS</option>
+            <option>P.S  EL SAUCE-SAPILLICA</option>
+            <option>P.S  EL TAMBO</option>
+            <option>P.S  EL TOLDO</option>
+            <option>P.S  ENCUENTRO DE PILARES</option>
+            <option>P.S  ENCUENTRO DE ROMEROS</option>
+            <option>P.S  ESPINDOLA</option>
+            <option>P.S  FELIPE SANTIAGO SALAVERRY</option>
+            <option>P.S  GARABATOS</option>
+            <option>P.S  GICLAS</option>
+            <option>P.S  GIGANTE</option>
+            <option>P.S  GUARAGUAOS</option>
+            <option>P.S  HUACHUMA</option>
+            <option>P.S  HUACHUMA ALTA</option>
+            <option>P.S  HUALCUY</option>
+            <option>P.S  HUANGALA</option>
+            <option>P.S  HUASIMAL DE LA SOLANA</option>
+            <option>P.S  HUILCO</option>
+            <option>P.S  HUIRIQUINGUE</option>
+            <option>P.S  JAHUAY NEGRO</option>
+            <option>P.S  JAMBUR</option>
+            <option>P.S  JIBITO</option>
+            <option>P.S  JORAS</option>
+            <option>P.S  JOSE OLAYA</option>
+            <option>P.S  LA GOLONDRINA</option>
+            <option>P.S  LA GREDA</option>
+            <option>P.S  LA ISLA SAN LORENZO</option>
+            <option>P.S  LA ISLILLA</option>
+            <option>P.S  LA LAGUNA</option>
+            <option>P.S  LA MARGARITA</option>
+            <option>P.S  LA MENTA</option>
+            <option>P.S  LA NORIA</option>
+            <option>P.S  LA PENA - LA HORCA</option>
+            <option>P.S  LA PENITA - LANCONES</option>
+            <option>P.S  LA PEÑITA</option>
+            <option>P.S  LA QUINTA</option>
+            <option>P.S  LA RITA</option>
+            <option>P.S  LA SAUCHA</option>
+            <option>P.S  LA TIENDA</option>
+            <option>P.S  LA TINA</option>
+            <option>P.S  LAGUNAS DE CANGLY</option>
+            <option>P.S  LAS MONICAS</option>
+            <option>P.S  LLOQUE YUPANQUI</option>
+            <option>P.S  LOBITOS</option>
+            <option>P.S  MACACARA</option>
+            <option>P.S  MALINGUITAS</option>
+            <option>P.S  MALLARES</option>
+            <option>P.S  MALLARITOS</option>
+            <option>P.S  MARMAS ALTO</option>
+            <option>P.S  MIRAFLORES</option>
+            <option>P.S  MIRAMAR</option>
+            <option>P.S  MONTELIMA</option>
+            <option>P.S  MONTERON</option>
+            <option>P.S  NOMARA</option>
+            <option>P.S  OCOTO ALTO</option>
+            <option>P.S  OLLEROS</option>
+            <option>P.S  OXAHUAY</option>
+            <option>P.S  PALOMINOS</option>
+            <option>P.S  PAMPA  LARGA-GUITARRAS</option>
+            <option>P.S  PAMPA ELERA BAJA</option>
+            <option>P.S  PAPAYO - ALGARROBO</option>
+            <option>P.S  PEDREGAL</option>
+            <option>P.S  PELINGARA</option>
+            <option>P.S  PICHONES BAJO</option>
+            <option>P.S  PILARES</option>
+            <option>P.S  PILLO</option>
+            <option>P.S  PLAYAS DE ROMERO</option>
+            <option>P.S  PORTACHUELO DE YANTA</option>
+            <option>P.S  POTRERILLO</option>
+            <option>P.S  PROGRESO BAJO</option>
+            <option>P.S  PUENTE DE LOS SERRANOS</option>
+            <option>P.S  PUENTE INTERNACIONAL</option>
+            <option>P.S  PUERTA PULACHE</option>
+            <option>P.S  QUEBRADA DE AGUA</option>
+            <option>P.S  QUEBRADA SECA</option>
+            <option>P.S  REMOLINOS</option>
+            <option>P.S  RODEOPAMPA</option>
+            <option>P.S  SALVIA</option>
+            <option>P.S  SAMAN</option>
+            <option>P.S  SAMANGUILLA</option>
+            <option>P.S  SAN FRANCISCO CHOCAN</option>
+            <option>P.S  SAN FRANCISCO DE PAMPA ELERA</option>
+            <option>P.S  SAN JUAN DE LA VIRGEN</option>
+            <option>P.S  SAN JUAN DE LAGUNAS</option>
+            <option>P.S  SAN LUCAS DE COLAN</option>
+            <option>P.S  SAN MIGUEL</option>
+            <option>P.S  SAN PABLO</option>
+            <option>P.S  SAN VICENTE-PIEDRA RODADA</option>
+            <option>P.S  SANTA ANA</option>
+            <option>P.S  SANTA ANA DE QUIROZ</option>
+            <option>P.S  SANTA CRUZ</option>
+            <option>P.S  SANTA ELENA - LAS LOMAS</option>
+            <option>P.S  SANTA SOFIA</option>
+            <option>P.S  SANTA VICTORIA</option>
+            <option>P.S  SARAYUYO</option>
+            <option>P.S  SAUSAL</option>
+            <option>P.S  SAUSAL DEL QUIROZ</option>
+            <option>P.S  SICACATE</option>
+            <option>P.S  SINCHI ROCA</option>
+            <option>P.S  SOCCHABAMBA</option>
+            <option>P.S  SOMATE ALTO</option>
+            <option>P.S  SOMATE BAJO</option>
+            <option>P.S  SOMATE CENTRO DE SERVICIOS</option>
+            <option>P.S  STA. ROSA DE PIEDRA RODADA</option>
+            <option>P.S  SURPAMPA</option>
+            <option>P.S  TABLAS</option>
+            <option>P.S  TANGARARA</option>
+            <option>P.S  TAPAL</option>
+            <option>P.S  TASAJERAS</option>
+            <option>P.S  TONDOPA</option>
+            <option>P.S  VENADOS</option>
+            <option>P.S  VISTA FLORIDA</option>
+            <option>P.S  YACILA</option>
+            <option>P.S  YAHUAR HUACA</option>
+            <option>P.S  YANCHALA</option>
+            <option>P.S TEJEDORES</option>
+          </select>
+          <div class="error-msg" id="err-est">Selecciona un establecimiento</div>
+        </div>
+      </div>
+
+      <button class="btn-start" onclick="startQuiz()">
+        <svg viewBox="0 0 16 16"><path d="M6 4l6 4-6 4V4z"/></svg>
+        Iniciar evaluación
+      </button>
+
+      <div class="divider"></div>
+      <div class="leaderboard-link">
+        ¿Ya participaste? <a href="#" onclick="showLeaderboard(true);return false;">Ver ranking de participantes</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TEST ── -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-topbar">
+      <div class="participant-chip">
+        <div class="avatar" id="av-initials">--</div>
+        <div>
+          <div class="participant-name" id="av-name">–</div>
+          <div class="participant-role" id="av-role">–</div>
+        </div>
+      </div>
+      <div class="quiz-meta">
+        <div class="q-counter"><span id="q-cur">1</span> / 10</div>
+        <div class="q-label">Pregunta actual</div>
+      </div>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+
+    <div id="q-area"></div>
+  </div>
+
+  <!-- ── RESULTADOS ── -->
+  <div id="screen-results" class="screen">
+    <div class="results-hero">
+      <div class="score-ring" id="score-ring">
+        <span class="score-pct" id="res-pct">–</span>
+        <span class="score-label-sm">puntaje</span>
+      </div>
+      <h2 id="res-level-title">–</h2>
+      <p id="res-level-desc">–</p>
+      <div class="participant-tag" id="res-participant-tag">–</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val ok" id="res-ok">–</div>
+        <div class="stat-lbl">Correctas</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val err" id="res-err">–</div>
+        <div class="stat-lbl">Incorrectas</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val neutral" id="res-time">–</div>
+        <div class="stat-lbl">Tiempo</div>
+      </div>
+    </div>
+
+    <div id="res-level-bar"></div>
+
+    <div class="review-header">Revisión de respuestas</div>
+    <div id="res-review"></div>
+
+    <div class="action-row">
+      <button class="btn-retry" onclick="retakeQuiz()">
+        <svg viewBox="0 0 15 15"><path d="M2 7.5a5.5 5.5 0 1 1 1.6 3.9M2 12V8h4"/></svg>
+        Reintentar
+      </button>
+      <button class="btn-ranking" onclick="showLeaderboard(false)">
+        <svg viewBox="0 0 15 15"><path d="M2 13V8M7.5 13V4M13 13V6"/></svg>
+        Ver ranking
+      </button>
+    </div>
+  </div>
+
+  <!-- ── LEADERBOARD ── -->
+  <div id="screen-lb" class="screen">
+    <div class="lb-header">
+      <button class="btn-back" id="btn-lb-back" onclick="goBackFromLb()">
+        <svg viewBox="0 0 16 16"><path d="M10 4L6 8l4 4"/></svg>
+      </button>
+      <div>
+        <div class="lb-title">Ranking de participantes</div>
+        <div class="lb-sub">Test HIS · FED — Anemia en Gestantes</div>
+      </div>
+    </div>
+
+    <div class="lb-card">
+      <div class="lb-summary">
+        <div class="lb-sum-item">
+          <div class="lb-sum-val" id="lb-total">–</div>
+          <div class="lb-sum-lbl">Participantes</div>
+        </div>
+        <div class="lb-sum-item">
+          <div class="lb-sum-val" id="lb-avg">–</div>
+          <div class="lb-sum-lbl">Promedio</div>
+        </div>
+        <div class="lb-sum-item">
+          <div class="lb-sum-val" id="lb-top">–</div>
+          <div class="lb-sum-lbl">Mayor puntaje</div>
+        </div>
+      </div>
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th>Participante</th>
+            <th>Puntaje</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody id="lb-tbody"></tbody>
+      </table>
+      <div id="lb-empty" class="lb-empty" style="display:none">Aún no hay participantes registrados.</div>
+    </div>
+
+    <div class="lb-actions">
+      <button class="btn-refresh" onclick="loadLeaderboard()">
+        <svg viewBox="0 0 14 14"><path d="M1.5 7a5.5 5.5 0 1 1 1.3 3.5M1.5 11V7h4"/></svg>
+        Actualizar ranking
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'his_fed_anemia_scores';
+
+const Q = [
+  {
+    text: "¿Qué tres registros deben coincidir obligatoriamente en la misma fecha calendario en el Día 0 (diagnóstico de anemia en gestante)?",
+    opts: [
+      "Control prenatal, ecografía obstétrica y perfil de laboratorio completo",
+      "1.º dosaje de Hb (85018), diagnóstico definitivo de anemia (O99.0) e inicio/1.ª entrega de hierro terapéutico (99199.26)",
+      "Diagnóstico presuntivo de anemia y ficha de afiliación al SIS",
+      "1.ª entrega de hierro y fecha de última regla (FUR) únicamente"
+    ],
+    ans: 1,
+    fb: "La triada indispensable del Día 0 exigida por la Ficha Técnica FED es: 1.º dosaje de Hb, diagnóstico definitivo O99.0 y primera entrega de hierro terapéutico — los tres deben registrarse en la misma fecha."
+  },
+  {
+    text: "Una gestante lleva 30 días de tratamiento. Su dosaje de Hb arroja 11.4 g/dL. ¿Cómo debe registrarse el 'Tipo de Diagnóstico' de la anemia en el HIS Materno?",
+    opts: [
+      "R (Repetido), porque aún no ha completado las 4 entregas FED",
+      "P (Presuntivo), hasta confirmar con otro dosaje en 15 días",
+      "D (Definitivo) con código PR (Paciente Recuperado), porque la Hb ajustada es ≥ 11.0 g/dL",
+      "Se deja en blanco hasta la 4.ª entrega de hierro"
+    ],
+    ans: 2,
+    fb: "Se registra PR únicamente cuando un resultado analítico certifica Hb ajustada por altitud ≥ 11.0 g/dL, sin importar el número de entregas completadas. La recuperación es un criterio laboratorial, no administrativo."
+  },
+  {
+    text: "¿Qué evalúa específicamente el indicador FED SI-01.02?",
+    opts: [
+      "La recuperación biológica (Hb ≥ 11 g/dL) de todas las gestantes con anemia del establecimiento",
+      "El número total de gestantes captadas con anemia durante el trimestre",
+      "El cumplimiento del esquema de proceso: 4 entregas de hierro y 3 dosajes de Hb en plazos oportunos",
+      "El porcentaje de gestantes que abandonaron el tratamiento con hierro"
+    ],
+    ans: 2,
+    fb: "El FED SI-01.02 audita continuidad y provisión oportuna del servicio (proceso), no la fisiología de la paciente. Una gestante puede cumplir al 100% el paquete FED y continuar con anemia activa."
+  },
+  {
+    ctx: "Gestante diagnosticada con anemia el 1 de marzo. Al día 80 acude a recoger la 4.ª entrega de hierro. Su última Hb registrada es 10.4 g/dL.",
+    text: "¿Cómo debe registrarse el diagnóstico de anemia en esa atención?",
+    opts: [
+      "D PR O99.0, porque ya completó las 4 entregas exigidas por el indicador FED",
+      "R (Repetido) O99.0, sin marcar PR, porque la paciente continúa con anemia leve",
+      "Se omite el diagnóstico de anemia y se registra únicamente la entrega de hierro",
+      "Se cambia el código a consejería nutricional exclusivamente"
+    ],
+    ans: 1,
+    fb: "Está prohibido registrar PR sin dosaje de laboratorio que demuestre recuperación hematológica. La 4.ª entrega cierra el denominador FED, pero la anemia persiste — se registra 'R' (Repetido)."
+  },
+  {
+    text: "¿Cuál es la ventana de tiempo establecida para la 2.ª entrega de tratamiento y el 2.º dosaje de Hb de control intermedio?",
+    opts: [
+      "Días 10 al 20 del diagnóstico",
+      "Días 25 al 40 del diagnóstico",
+      "Días 50 al 80 del diagnóstico",
+      "Días 90 al 120 del diagnóstico"
+    ],
+    ans: 1,
+    fb: "El cronograma FED establece: Días 25–40 para 2.ª entrega + 2.º dosaje; Días 50–80 para 3.ª entrega + 3.er dosaje; Días 75–120 para 4.ª entrega (hito crítico para cerrar el denominador)."
+  },
+  {
+    text: "Una gestante recibe PR (Paciente Recuperado) en el día 35 de tratamiento. ¿Qué ocurre con sus entregas de hierro subsiguientes?",
+    opts: [
+      "Se suspende inmediatamente el hierro para evitar toxicidad por sobrecarga de hierro",
+      "Se reduce la dosis a la mitad y se da de alta definitiva de la estrategia de anemia",
+      "Debe continuar recibiendo sus entregas programadas de hierro para consolidar depósitos (ferritina); la anemia se registra como 'R' (Repetido) en las siguientes citas",
+      "Se reemplaza el hierro terapéutico por suplementación preventiva con ácido fólico"
+    ],
+    ans: 2,
+    fb: "La recuperación de Hb no equivale a repleción de depósitos de hierro (ferritina). Se continúan las entregas programadas para evitar recaídas. En citas posteriores al PR, el diagnóstico de anemia se marca con 'R' (Repetido)."
+  },
+  {
+    text: "¿Cuál es el código CIE-10 correcto para registrar 'Anemia en la gestación' en el HIS Materno?",
+    opts: [
+      "D50.9 — Anemia ferropénica sin otra especificación",
+      "Z34 — Supervisión de embarazo normal",
+      "O99.0 — Anemia que complica el embarazo, el parto y el puerperio",
+      "85018 — Dosaje de hemoglobina (código CPT, no CIE-10)"
+    ],
+    ans: 2,
+    fb: "O99.0 es el código CIE-10 específico para anemia que complica el embarazo. El 85018 es el código CPT para el procedimiento de dosaje de Hb; D50.9 corresponde a anemia ferropénica general, no obstétrica."
+  },
+  {
+    text: "¿Es correcto registrar 'PR' basándose solo en el número de entregas completadas (por ejemplo, al llegar a la 4.ª entrega) sin disponer de un dosaje de laboratorio?",
+    opts: [
+      "Sí, porque cumplir las 4 entregas garantiza estadísticamente la recuperación hematológica",
+      "Sí, si la gestante refiere mejoría clínica subjetiva (menos fatiga, mejor color)",
+      "No, el PR debe estar siempre respaldado por laboratorio que demuestre Hb ajustada ≥ 11.0 g/dL",
+      "Sí, únicamente si la gestante tiene más de 28 semanas de gestación"
+    ],
+    ans: 2,
+    fb: "Registrar PR sin respaldo de laboratorio es un error grave detectado en auditorías de control de calidad. El criterio es estrictamente analítico: Hb ajustada por altitud ≥ 11.0 g/dL confirmada por laboratorio certificado."
+  },
+  {
+    ctx: "Gestante con anemia. En el día 35, coincidiendo con la 2.ª entrega de hierro, el dosaje de Hb arroja 11.2 g/dL.",
+    text: "¿Cómo se registran las tres actividades en el HIS en esa atención?",
+    opts: [
+      "Anemia: D PR O99.0 | Entrega hierro: D 2 (99199.26) | Dosaje Hb: D 11.2 (85018)",
+      "Anemia: R sin valor lab | Entrega hierro: D 4 | Dosaje Hb: en blanco",
+      "Anemia: D PR O99.0 | Entrega hierro: se omite porque hay PR | Dosaje Hb: D 11.2",
+      "Anemia: P (Presuntivo) O99.0 | Entrega hierro: D 2 | Dosaje Hb: D 11.2 (85018)"
+    ],
+    ans: 0,
+    fb: "Las tres actividades se registran completas en la misma atención: PR en anemia (Hb ≥ 11 g/dL confirmada), 2.ª entrega de hierro con número de entrega, y valor exacto del dosaje. El PR no suspende el registro de entregas."
+  },
+  {
+    text: "¿Qué letra se coloca en el casillero 'Tipo de Diagnóstico' del HIS Materno en las citas posteriores a que la gestante haya recibido el alta clínica (PR) de anemia?",
+    opts: [
+      "D (Definitivo) en cada cita posterior, porque la anemia fue confirmada",
+      "P (Presuntivo), porque la anemia podría regresar en cualquier momento",
+      "R (Repetido), indicando seguimiento de diagnóstico ya establecido, mientras continúa el hierro",
+      "El diagnóstico de anemia ya no se registra en ninguna cita después del PR"
+    ],
+    ans: 2,
+    fb: "Después del PR, en las citas donde se continúa el hierro para consolidar depósitos, la anemia se registra con 'R' (Repetido). No se vuelve a colocar 'D' ni se omite el registro."
+  }
+];
+
+let participant = {};
+let answers = new Array(Q.length).fill(null);
+let revealed = new Array(Q.length).fill(false);
+let current = 0;
+let startTime = 0;
+let fromResults = false;
+
+function getInitials(nombre, apellido) {
+  return ((nombre||'').charAt(0) + (apellido||'').charAt(0)).toUpperCase();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function validateReg() {
+  let ok = true;
+  const fields = [
+    { id: 'inp-nombre', err: 'err-nombre', min: 2 },
+    { id: 'inp-apellido', err: 'err-apellido', min: 2 },
+    { id: 'inp-dni', err: 'err-dni', min: 6 }
+  ];
+  fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    const em = document.getElementById(f.err);
+    if (!el.value.trim() || el.value.trim().length < f.min) {
+      el.classList.add('error'); em.classList.add('show'); ok = false;
+    } else {
+      el.classList.remove('error'); em.classList.remove('show');
+    }
+  });
+  ['inp-cargo','inp-condicion','inp-establecimiento'].forEach(fid => {
+    const errMap = {'inp-cargo':'err-cargo','inp-condicion':'err-condicion','inp-establecimiento':'err-est'};
+    const el = document.getElementById(fid);
+    const em = document.getElementById(errMap[fid]);
+    if (!el.value) {
+      el.classList.add('error'); em.classList.add('show'); ok = false;
+    } else {
+      el.classList.remove('error'); em.classList.remove('show');
+    }
+  });
+  return ok;
+}
+
+function startQuiz() {
+  if (!validateReg()) return;
+  participant = {
+    nombre: document.getElementById('inp-nombre').value.trim(),
+    apellido: document.getElementById('inp-apellido').value.trim(),
+    dni: document.getElementById('inp-dni').value.trim(),
+    cargo: document.getElementById('inp-cargo').value,
+    condicion: document.getElementById('inp-condicion').value,
+    est: document.getElementById('inp-establecimiento').value
+  };
+  answers = new Array(Q.length).fill(null);
+  revealed = new Array(Q.length).fill(false);
+  current = 0;
+  startTime = Date.now();
+
+  const initials = getInitials(participant.nombre, participant.apellido);
+  document.getElementById('av-initials').textContent = initials;
+  document.getElementById('av-name').textContent = participant.nombre + ' ' + participant.apellido;
+  document.getElementById('av-role').textContent = participant.cargo + ' · ' + participant.condicion + ' · ' + participant.est.substring(0,30);
+
+  switchScreen('quiz');
+  renderQ();
+}
+
+function renderQ() {
+  const q = Q[current];
+  document.getElementById('q-cur').textContent = current + 1;
+  document.getElementById('prog-fill').style.width = (((current) / Q.length) * 100) + '%';
+
+  const letters = ['A','B','C','D'];
+  let html = `<div class="q-card">
+    <span class="q-badge">Pregunta ${current + 1} de ${Q.length}</span>`;
+  if (q.ctx) html += `<div class="q-case">${q.ctx}</div>`;
+  html += `<div class="q-text">${q.text}</div><div class="options-list">`;
+
+  q.opts.forEach((o, i) => {
+    let cls = 'opt';
+    let ptr = '';
+    if (revealed[current]) {
+      ptr = 'style="pointer-events:none"';
+      if (i === q.ans) cls += ' correct';
+      else if (answers[current] === i) cls += ' wrong';
+    } else if (answers[current] === i) cls += ' selected';
+    html += `<div class="${cls}" ${ptr} onclick="pick(${i})">
+      <span class="opt-letter">${letters[i]}</span>
+      <span class="opt-text">${o}</span>
+    </div>`;
+  });
+
+  html += `</div>`;
+
+  if (revealed[current]) {
+    const ok = answers[current] === q.ans;
+    const fbCls = ok ? 'fb-ok' : 'fb-err';
+    const icon = ok
+      ? `<svg viewBox="0 0 15 15"><path d="M2.5 7.5l3.5 3.5 6-7"/></svg>`
+      : `<svg viewBox="0 0 15 15"><path d="M3 3l9 9M12 3l-9 9"/></svg>`;
+    html += `<div class="feedback-box show ${fbCls}">${icon}<span>${q.fb}</span></div>`;
+  }
+
+  html += `</div>`;
+
+  const isLast = current === Q.length - 1;
+  html += `<div class="q-nav">`;
+  html += `<button class="btn-ghost" onclick="prevQ()" ${current===0?'disabled':''}>
+    <svg viewBox="0 0 15 15"><path d="M10 4L6 8l4 4"/></svg> Anterior</button>`;
+
+  if (!revealed[current] && answers[current] !== null) {
+    html += `<button class="btn-confirm" onclick="confirmAns()">
+      <svg viewBox="0 0 15 15"><path d="M2.5 7.5l3.5 3.5 6-7"/></svg> Confirmar</button>`;
+  } else if (revealed[current] && !isLast) {
+    html += `<button class="btn-next" onclick="nextQ()">
+      Siguiente <svg viewBox="0 0 15 15"><path d="M5 4l4 4-4 4"/></svg></button>`;
+  } else if (revealed[current] && isLast) {
+    html += `<button class="btn-next" onclick="finishQuiz()">
+      Ver resultados <svg viewBox="0 0 15 15"><path d="M5 4l4 4-4 4"/></svg></button>`;
+  }
+
+  const done = answers.filter(a => a !== null).length;
+  html += `<span class="answered-count">${done}/${Q.length} respondidas</span></div>`;
+
+  document.getElementById('q-area').innerHTML = html;
+}
+
+function pick(i) {
+  if (revealed[current]) return;
+  answers[current] = i;
+  renderQ();
+}
+
+function confirmAns() {
+  if (answers[current] === null) return;
+  revealed[current] = true;
+  renderQ();
+}
+
+function nextQ() { if (current < Q.length-1) { current++; renderQ(); } }
+function prevQ() { if (current > 0) { current--; renderQ(); } }
+
+function finishQuiz() {
+  const elapsed = Math.round((Date.now() - startTime) / 1000);
+  const mins = Math.floor(elapsed / 60);
+  const secs = elapsed % 60;
+  const timeStr = mins + ':' + String(secs).padStart(2,'0');
+
+  const correct = answers.reduce((acc, a, i) => acc + (a === Q[i].ans ? 1 : 0), 0);
+  const pct = Math.round((correct / Q.length) * 100);
+
+  document.getElementById('prog-fill').style.width = '100%';
+
+  let level, ldesc, ring, lvlBar;
+  if (pct >= 90) {
+    level = 'Excelente dominio'; ldesc = 'Conocimiento sólido del registro HIS y criterios FED.';
+    ring = 'good';
+    lvlBar = `<div class="level-bar"><div class="level-icon" style="background:#EAF3DE"><svg viewBox="0 0 20 20" style="stroke:#3B6D11"><path d="M3 10l4 4 10-8"/></svg></div><div><div class="level-name" style="color:#27500A">Excelente</div><div class="level-desc">Dominio completo de los criterios clínicos y administrativos</div></div></div>`;
+  } else if (pct >= 70) {
+    level = 'Buen desempeño'; ldesc = 'Comprensión adecuada con algunos puntos a reforzar.';
+    ring = 'good';
+    lvlBar = `<div class="level-bar"><div class="level-icon" style="background:#E6F1FB"><svg viewBox="0 0 20 20" style="stroke:#185FA5"><path d="M10 3v8M10 14v1"/></svg></div><div><div class="level-name" style="color:#0C447C">Buen nivel</div><div class="level-desc">Revisar los ítems incorrectos antes de la próxima auditoría</div></div></div>`;
+  } else if (pct >= 50) {
+    level = 'En proceso'; ldesc = 'Se recomienda reforzar los conceptos del taller.';
+    ring = 'mid';
+    lvlBar = `<div class="level-bar"><div class="level-icon" style="background:#FAEEDA"><svg viewBox="0 0 20 20" style="stroke:#854F0B"><path d="M10 5v6M10 14v1"/></svg></div><div><div class="level-name" style="color:#633806">En proceso</div><div class="level-desc">Revisar la Guía de Registro HIS y la Ficha Técnica FED</div></div></div>`;
+  } else {
+    level = 'Necesita refuerzo'; ldesc = 'Se recomienda revisar la guía completa del taller.';
+    ring = 'low';
+    lvlBar = `<div class="level-bar"><div class="level-icon" style="background:#FCEBEB"><svg viewBox="0 0 20 20" style="stroke:#A32D2D"><path d="M5 5l10 10M15 5L5 15"/></svg></div><div><div class="level-name" style="color:#791F1F">Refuerzo requerido</div><div class="level-desc">Asistir a la siguiente sesión del taller de capacitación</div></div></div>`;
+  }
+
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('score-ring').className = 'score-ring ' + ring;
+  document.getElementById('res-level-title').textContent = level;
+  document.getElementById('res-level-desc').textContent = ldesc;
+  document.getElementById('res-ok').textContent = correct;
+  document.getElementById('res-err').textContent = Q.length - correct;
+  document.getElementById('res-time').textContent = timeStr;
+  document.getElementById('res-level-bar').innerHTML = lvlBar;
+  document.getElementById('res-participant-tag').textContent =
+    participant.nombre + ' ' + participant.apellido + ' · DNI: ' + participant.dni + ' · ' + participant.condicion;
+
+  const letters = ['A','B','C','D'];
+  let rev = '';
+  Q.forEach((q, i) => {
+    const ok = answers[i] === q.ans;
+    rev += `<div class="review-item ${ok?'rv-ok':'rv-err'}">
+      <div class="rv-q">P${i+1}. ${q.text}</div>`;
+    if (!ok) {
+      rev += `<div class="rv-line"><span class="rv-tag err">Tu resp.:</span><span class="rv-val">${answers[i]!==null ? letters[answers[i]]+') '+q.opts[answers[i]] : 'Sin responder'}</span></div>`;
+    }
+    rev += `<div class="rv-line"><span class="rv-tag ok">Correcta:</span><span class="rv-val">${letters[q.ans]}) ${q.opts[q.ans]}</span></div>
+    </div>`;
+  });
+  document.getElementById('res-review').innerHTML = rev;
+
+  saveScore(pct, correct, timeStr);
+  switchScreen('results');
+}
+
+function saveScore(pct, correct, timeStr) {
+  try {
+    const scores = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    scores.push({
+      nombre: participant.nombre,
+      apellido: participant.apellido,
+      dni: participant.dni,
+      cargo: participant.cargo,
+      condicion: participant.condicion,
+      est: participant.est,
+      pct,
+      correct,
+      total: Q.length,
+      time: timeStr,
+      date: new Date().toLocaleDateString('es-PE', { day:'2-digit', month:'2-digit', year:'numeric' }),
+      ts: Date.now()
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+  } catch(e) {}
+}
+
+function retakeQuiz() {
+  answers = new Array(Q.length).fill(null);
+  revealed = new Array(Q.length).fill(false);
+  current = 0;
+  startTime = Date.now();
+  fromResults = false;
+  switchScreen('quiz');
+  renderQ();
+}
+
+function showLeaderboard(fromReg) {
+  fromResults = !fromReg;
+  loadLeaderboard();
+  switchScreen('lb');
+}
+
+function goBackFromLb() {
+  if (fromResults) switchScreen('results');
+  else switchScreen('reg');
+}
+
+function loadLeaderboard() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const scores = raw ? JSON.parse(raw) : [];
+    scores.sort((a, b) => b.pct - a.pct || a.ts - b.ts);
+
+    document.getElementById('lb-total').textContent = scores.length;
+    if (scores.length > 0) {
+      const avg = Math.round(scores.reduce((s, r) => s + r.pct, 0) / scores.length);
+      document.getElementById('lb-avg').textContent = avg + '%';
+      document.getElementById('lb-top').textContent = scores[0].pct + '%';
+    } else {
+      document.getElementById('lb-avg').textContent = '–';
+      document.getElementById('lb-top').textContent = '–';
+    }
+
+    const tbody = document.getElementById('lb-tbody');
+    const empty = document.getElementById('lb-empty');
+
+    if (scores.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    const currentDni = participant.dni || '';
+
+    let html = '';
+    scores.forEach((s, i) => {
+      const rank = i + 1;
+      const rankCls = rank <= 3 ? 'rank-' + rank : '';
+      const isCurrent = s.dni === currentDni;
+
+      let badgeBg, badgeColor;
+      if (s.pct >= 90) { badgeBg = '#EAF3DE'; badgeColor = '#27500A'; }
+      else if (s.pct >= 70) { badgeBg = '#E6F1FB'; badgeColor = '#0C447C'; }
+      else if (s.pct >= 50) { badgeBg = '#FAEEDA'; badgeColor = '#633806'; }
+      else { badgeBg = '#FCEBEB'; badgeColor = '#791F1F'; }
+
+      html += `<tr ${isCurrent ? 'class="highlight"' : ''}>
+        <td><span class="rank-num ${rankCls}">${rank === 1 ? '①' : rank === 2 ? '②' : rank === 3 ? '③' : rank}</span></td>
+        <td>
+          <div class="lb-name">${s.nombre} ${s.apellido}</div>
+          <div class="lb-inst">${s.cargo} · ${s.condicion || ''} · ${s.est.substring(0,35)}</div>
+        </td>
+        <td>
+          <span class="lb-score-badge" style="background:${badgeBg};color:${badgeColor}">${s.pct}%</span>
+          <div class="lb-time">${s.correct}/${s.total} · ${s.time}</div>
+        </td>
+        <td><span class="lb-time">${s.date}</span></td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+    showToast('Ranking actualizado · ' + scores.length + ' participante(s)');
+  } catch(e) {
+    showToast('Error al cargar el ranking');
+  }
+}
+
+document.querySelectorAll('.field input, .field select').forEach(el => {
+  el.addEventListener('input', () => {
+    el.classList.remove('error');
+    const eid = el.id.replace('inp-','err-').replace('inp-establecimiento','err-est').replace('inp-cargo','err-cargo');
+    const em = document.getElementById(eid);
+    if (em) em.classList.remove('show');
+  });
+});
+</script>
+</body>
+</html>
